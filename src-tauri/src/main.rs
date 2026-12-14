@@ -11,7 +11,15 @@ struct AppState {
     _backend_process: Arc<Mutex<Option<Child>>>,
 }
 
-fn find_node_executable() -> String {
+fn find_node_executable(app_dir: &Path) -> String {
+    let bundled = app_dir.join("node.exe");
+    if bundled.exists() {
+        return bundled.to_string_lossy().to_string();
+    }
+    let bundled_app = app_dir.join("resources").join("app").join("node.exe");
+    if bundled_app.exists() {
+        return bundled_app.to_string_lossy().to_string();
+    }
     let standard = Path::new(r"C:\Program Files\nodejs\node.exe");
     if standard.exists() {
         return standard.to_string_lossy().to_string();
@@ -43,7 +51,7 @@ fn start_backend_server() -> Option<Child> {
     let data_dir = PathBuf::from(app_data).join("MYRAA");
     let app_root = app_dir.join("resources").join("app");
 
-    let node_bin = find_node_executable();
+    let node_bin = find_node_executable(app_dir);
     println!("[Rust Shell] Spawning backend {:?} with {:?}", entry, node_bin);
 
     #[cfg(windows)]
@@ -56,6 +64,7 @@ fn start_backend_server() -> Option<Child> {
         .arg(&entry)
         .env("NODE_ENV", "production")
         .env("MYRAA_LAUNCHED_BY", "tauri-rust")
+        .env("MYRAA_EXECUTABLE", &exe_path)
         .env("MYRAA_DATA_DIR", data_dir)
         .env("MYRAA_APP_ROOT", app_root)
         .env("MYRAA_PORT", "47130");
@@ -125,5 +134,5 @@ fn main() {
             }
         })
         .run(tauri::generate_context!())
-        .expect("error while running MYRAA Tauri application");
+        .expect("error while running KIRA Tauri application");
 }

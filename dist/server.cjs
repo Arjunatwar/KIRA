@@ -22674,21 +22674,30 @@ async function handleNativeDesktopTool(tool, args) {
     case "enableAutoStart":
     case "disableAutoStart":
     case "getAutoStartStatus": {
-      const exePath = import_path2.default.join(process.cwd(), "MYRAA.exe");
+      const kiraExe = import_path2.default.join(process.cwd(), "KIRA.exe");
+      const myraaExe = import_path2.default.join(process.cwd(), "MYRAA.exe");
+      const exePath = [process.env.MYRAA_EXECUTABLE, kiraExe, myraaExe].find((p) => p && fs18.existsSync(p)) || kiraExe;
       const regKey = "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run";
       return new Promise((resolve) => {
         if (tool === "getAutoStartStatus") {
-          (0, import_node_child_process3.exec)(`reg query "${regKey}" /v MYRAA`, { windowsHide: true }, (err, stdout) => {
-            resolve({ ok: true, result: { enabled: !err && /MYRAA/i.test(String(stdout || "")) } });
+          (0, import_node_child_process3.exec)(`reg query "${regKey}" /v KIRA`, { windowsHide: true }, (err, stdout) => {
+            if (!err && /KIRA/i.test(String(stdout || ""))) return resolve({ ok: true, result: { enabled: true } });
+            (0, import_node_child_process3.exec)(`reg query "${regKey}" /v MYRAA`, { windowsHide: true }, (err2, stdout2) => {
+              resolve({ ok: true, result: { enabled: !err2 && /MYRAA/i.test(String(stdout2 || "")) } });
+            });
           });
         } else if (tool === "enableAutoStart") {
           const val = `"${fs18.existsSync(exePath) ? exePath : process.execPath}"`;
-          (0, import_node_child_process3.exec)(`reg add "${regKey}" /v MYRAA /t REG_SZ /d ${JSON.stringify(val)} /f`, { windowsHide: true }, (err) => {
-            resolve(err ? { ok: false, error: err.message } : { ok: true, result: { enabled: true } });
+          (0, import_node_child_process3.exec)(`reg add "${regKey}" /v KIRA /t REG_SZ /d ${JSON.stringify(val)} /f`, { windowsHide: true }, (err) => {
+            (0, import_node_child_process3.exec)(`reg delete "${regKey}" /v MYRAA /f`, { windowsHide: true }, () => {
+              resolve(err ? { ok: false, error: err.message } : { ok: true, result: { enabled: true } });
+            });
           });
         } else {
-          (0, import_node_child_process3.exec)(`reg delete "${regKey}" /v MYRAA /f`, { windowsHide: true }, () => {
-            resolve({ ok: true, result: { enabled: false } });
+          (0, import_node_child_process3.exec)(`reg delete "${regKey}" /v KIRA /f`, { windowsHide: true }, () => {
+            (0, import_node_child_process3.exec)(`reg delete "${regKey}" /v MYRAA /f`, { windowsHide: true }, () => {
+              resolve({ ok: true, result: { enabled: false } });
+            });
           });
         }
       });

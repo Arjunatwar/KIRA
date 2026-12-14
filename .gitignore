@@ -22,6 +22,7 @@ electron/offline/models/
 bin/*.exe
 bin/*.dll
 src-tauri/myraa.exe
+src-tauri/kira.exe
 src-tauri/WebView2Loader.dll
 src-tauri/target/
 

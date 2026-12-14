@@ -1,5 +1,5 @@
 [package]
-name = "myraa"
+name = "kira"
 version = "1.5.7"
 description = "KIRA - Private AI Desktop Companion in Rust"
 edition = "2021"
