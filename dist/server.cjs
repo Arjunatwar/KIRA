@@ -15012,9 +15012,9 @@ var KEY_COOLDOWN_MS = 30 * 6e4;
 var SAME_TEXT_COOLDOWN_MS = 2 * 60 * 6e4;
 var USER_INITIATED = /* @__PURE__ */ new Set(["task_needs_user", "task_completed", "task_failed", "alarm", "reminder", "critical_warning"]);
 var DEFAULT_PRESENCE_SETTINGS = {
-  level: "balanced",
-  awayCheckinEnabled: true,
-  returnGreetingEnabled: true,
+  level: "quiet",
+  awayCheckinEnabled: false,
+  returnGreetingEnabled: false,
   returnGreetingAfterMin: 15
 };
 var ConversationPresenceEngine = class {
@@ -15421,9 +15421,9 @@ var DEFAULT_APP_SETTINGS = {
   version: 3,
   onboardingComplete: false,
   behavior: {
-    proactivity: "balanced",
-    awayCheckin: true,
-    returnGreeting: true,
+    proactivity: "quiet",
+    awayCheckin: false,
+    returnGreeting: false,
     awayAfterMin: 5,
     dndManual: false,
     autoDndFullscreen: true,
@@ -21212,7 +21212,15 @@ process.on("uncaughtException", (error) => {
   }
 });
 function sanitizeSpokenModelText(value) {
-  return String(value || "").replace(/\[(?:MYRAA\s+)?(?:INTERNAL\s+COGNITIVE|PROACTIVE\s+PRESENCE|VISUAL\s+AWARENESS)[^\]]*\]\s*/gi, "").replace(/^\s*(?:private\s+runtime\s+context|internal\s+myraa\s+event)\s*[:—-]\s*/i, "");
+  let out = String(value || "")
+    .replace(/\[(?:MYRAA|Protocol 1|KIRA)\s+(?:INTERNAL\s+COGNITIVE|PROACTIVE\s+PRESENCE|VISUAL\s+AWARENESS)[^\]]*\]\s*/gi, "")
+    .replace(/\[(?:INTERNAL\s+COGNITIVE|PROACTIVE\s+PRESENCE|VISUAL\s+AWARENESS)[^\]]*\]\s*/gi, "")
+    .replace(/^\s*(?:private\s+runtime\s+context|internal\s+(?:myraa|kira|protocol 1)\s+event)\s*[:—-]\s*/i, "");
+  const finalIdx = out.search(/\bFinal\s+Output\s*:\s*/i);
+  if (finalIdx >= 0 && /(?:Constraint\s+Checklist|Confidence\s+Score|Strategizing\s+complete|No\s+tool\s+calls)/i.test(out.slice(0, finalIdx))) {
+    out = out.slice(finalIdx).replace(/^\s*Final\s+Output\s*:\s*/i, "");
+  }
+  return out;
 }
 
 function sanitizePlainReplyText(value) {
@@ -26639,7 +26647,7 @@ async function startLocalConversation(clientWs, connectionId, reason, deps) {
   const queueTranscription = (pcm) => {
     if (pcm.length < 4800) return;
     const pcmStats = computePcmStats(pcm);
-    if (pcmStats.rms < 0.0045 || pcmStats.peak < 0.018) {
+    if (pcmStats.rms < 0.011 || pcmStats.peak < 0.035) {
       logCommand(`LOCAL_STT_NOISE_SKIPPED rms=${pcmStats.rms.toFixed(5)} peak=${pcmStats.peak.toFixed(5)} bytes=${pcm.length}`);
       return;
     }
@@ -26648,7 +26656,13 @@ async function startLocalConversation(clientWs, connectionId, reason, deps) {
       try {
         const transcription = await recognizeLocalSpeech(pcm, deps);
         const text = transcription.text;
-        if (text) {
+        const cleanStt = String(text || "").trim();
+        if (cleanStt && /^(?:hinglish desktop voice commands|desktop voice commands|english and casual(?: hinglish)?)[.!?\s]*$/i.test(cleanStt)) {
+          logCommand(`LOCAL_STT_PROMPT_LEAK_IGNORED text="${cleanStt.slice(0, 60)}"`);
+          if (!busy) send({ type: "turnComplete" });
+          return;
+        }
+        if (cleanStt) {
           if (!isLocalStopCommand(text) && isAssistantSpeechEcho(text)) {
             logCommand(`LOCAL_STT_ECHO_IGNORED textChars=${text.length} text="${text.slice(0, 60)}"`);
             if (!busy) send({ type: "turnComplete" });
@@ -28102,10 +28116,10 @@ ${presenceInstructions}`,
           outputAudioTranscription: {},
           realtimeInputConfig: {
             automaticActivityDetection: {
-              startOfSpeechSensitivity: import_genai4.StartSensitivity.START_SENSITIVITY_HIGH,
+              startOfSpeechSensitivity: import_genai4.StartSensitivity.START_SENSITIVITY_LOW,
               endOfSpeechSensitivity: import_genai4.EndSensitivity.END_SENSITIVITY_HIGH,
-              prefixPaddingMs: 80,
-              silenceDurationMs: 420
+              prefixPaddingMs: 120,
+              silenceDurationMs: 560
             }
           },
           speechConfig: {
@@ -28746,12 +28760,16 @@ ${presenceInstructions}`,
               currentModelResponseText += modelText;
             }
             const userTextOutput = message.serverContent?.inputTranscription?.text ?? message.serverContent?.userTurn?.parts?.[0]?.text;
-            if (userTextOutput) {
+            const cleanLiveUserText = String(userTextOutput || "").trim();
+            const isPlausibleLiveUserText = Boolean(cleanLiveUserText)
+              && !/^(?:hinglish desktop voice commands[.!?]*|english and casual[.!?]*)$/i.test(cleanLiveUserText)
+              && (Boolean(currentUserTranscription) || !/^[\d\W]{1,2}$/.test(cleanLiveUserText));
+            if (isPlausibleLiveUserText) {
               markUserPresenceActivity();
               speechOrchestrator.observeUserResponse();
               clientWs.send(JSON.stringify({ type: "transcription", role: "user", text: userTextOutput }));
               dialogueHistory.push({ role: "user", text: userTextOutput });
-              const incomingVoiceText = String(userTextOutput).trim();
+              const incomingVoiceText = cleanLiveUserText;
               if (incomingVoiceText) {
                 if (currentUserTranscription.startsWith(incomingVoiceText)) {
                   // Some providers resend a shorter prefix as the final transcript.

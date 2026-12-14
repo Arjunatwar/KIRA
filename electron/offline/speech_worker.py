@@ -163,6 +163,10 @@ def is_implausible_transcript(
         return True
 
     normalized = " ".join(words)
+    if (
+        len(normalized) <= 1 and normalized not in {"i", "a"}
+    ):
+        return True
     if normalized in HALLUCINATION_PHRASES or any(
         phrase in normalized for phrase in (
             "thank you for watching",
@@ -172,6 +176,9 @@ def is_implausible_transcript(
             "captioning by",
             "amara org",
             "like and subscribe",
+            "hinglish desktop",
+            "desktop voice commands",
+            "english and casual",
         )
     ):
         return True
@@ -361,7 +368,7 @@ def main() -> int:
                         raise RuntimeError(f"Could not switch to the {requested_model} transcription model: {error}") from error
                 wav_bytes = base64.b64decode(request.get("audio", ""), validate=True)
                 pcm_rms, pcm_peak, pcm_duration, active_ms = analyze_pcm_audio(wav_bytes)
-                if pcm_rms < 140.0 or pcm_peak < 550 or active_ms < 100 or pcm_duration < 0.25:
+                if pcm_rms < 220.0 or pcm_peak < 800 or active_ms < 120 or pcm_duration < 0.25:
                     emit({
                         "id": request_id,
                         "type": "transcription",
@@ -378,7 +385,6 @@ def main() -> int:
                 def decode_audio(use_vad=True):
                     kwargs = {
                         "language": None,
-                        "initial_prompt": "English and casual Hinglish desktop voice commands.",
                         "beam_size": 1,
                         "best_of": 1,
                         "condition_on_previous_text": False,
@@ -390,10 +396,10 @@ def main() -> int:
                     }
                     if use_vad:
                         kwargs["vad_parameters"] = {
-                            "threshold": 0.30,
-                            "min_silence_duration_ms": 350,
-                            "min_speech_duration_ms": 80,
-                            "speech_pad_ms": 200,
+                            "threshold": 0.36,
+                            "min_silence_duration_ms": 360,
+                            "min_speech_duration_ms": 100,
+                            "speech_pad_ms": 180,
                         }
                     decoded, detected_info = recognizer.transcribe(io.BytesIO(wav_bytes), **kwargs)
                     return list(decoded), detected_info
@@ -428,7 +434,7 @@ def main() -> int:
                     return 0.0
 
                 dur_after_vad = compute_vad_duration(segments, info, used_vad)
-                if (not segments or dur_after_vad < 0.12) and pcm_rms >= 240.0 and active_ms >= 140:
+                if (not segments or dur_after_vad < 0.14) and pcm_rms >= 1100.0 and pcm_peak >= 3000 and active_ms >= 180 and 0.30 <= pcm_duration <= 6.0:
                     used_vad = False
                     segments, info = decode_audio(use_vad=False)
                     dur_after_vad = compute_vad_duration(segments, info, used_vad)
@@ -441,16 +447,18 @@ def main() -> int:
                 max_compression = max((float(getattr(segment, "compression_ratio", 1.0) or 1.0) for segment in segments), default=1.0)
                 lang = str(getattr(info, "language", "") or "")
                 lang_prob = float(getattr(info, "language_probability", 0.0) or 0.0)
-                speech_detected = bool(segments) and dur_after_vad >= 0.12 and no_speech <= 0.62
+                fallback_confident = used_vad or (score >= -0.60 and no_speech <= 0.35 and lang_prob >= 0.60)
+                speech_detected = bool(segments) and dur_after_vad >= 0.14 and no_speech <= 0.58 and fallback_confident
                 word_count = len(re.findall(r"[\w']+", text))
                 unsupported_lang = bool(text) and lang not in ("en", "hi", "ur", "mr", "pa", "bn", "ne") and lang_prob < 0.85
                 low_confidence = bool(text) and (
-                    dur_after_vad < 0.12
+                    dur_after_vad < 0.14
+                    or not fallback_confident
                     or score < -0.95
-                    or no_speech > 0.62
+                    or no_speech > 0.58
                     or max_compression > 2.2
                     or unsupported_lang
-                    or (word_count < 4 and score < -0.90 and no_speech > 0.50)
+                    or (word_count < 4 and score < -0.85 and no_speech > 0.45)
                 )
                 rejected_hallucination = bool(text) and (
                     low_confidence
