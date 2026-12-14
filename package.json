@@ -1,0 +1,31 @@
+{
+  "name": "kira",
+  "productName": "KIRA",
+  "description": "KIRA — a private local-first AI desktop companion with Gemini Live and bundled Qwen 3.5 4B.",
+  "author": "Arjunatwar",
+  "private": true,
+  "version": "1.5.7",
+  "type": "module",
+  "scripts": {
+    "test": "node --test electron/*.test.cjs",
+    "test:performance": "node --test electron/performance-profile.test.cjs"
+  },
+  "main": "electron/main.cjs",
+  "dependencies": {
+    "@google/genai": "^2.4.0",
+    "@tailwindcss/vite": "^4.1.14",
+    "@vitejs/plugin-react": "^5.0.4",
+    "agent-desktop": "^1.4.0",
+    "dotenv": "^17.2.3",
+    "express": "^4.21.2",
+    "koffi": "^2.16.3",
+    "lucide-react": "^0.546.0",
+    "mmd-parser": "^1.0.4",
+    "motion": "^12.23.24",
+    "react": "^19.0.1",
+    "react-dom": "^19.0.1",
+    "three": "^0.180.0",
+    "vite": "^6.2.3",
+    "ws": "^8.21.0"
+  }
+}

@@ -1,0 +1,42 @@
+# Node & Electron dependencies
+node_modules/
+
+# Python runtime, CUDA binaries, and offline cache
+electron/offline/python_modules/
+electron/offline/python_runtime/
+electron/offline/cuda_runtime/
+electron/offline/__pycache__/
+electron/offline/.runtime-temp/
+electron/offline/hf-cache/
+**/__pycache__/
+*.py[cod]
+
+# Local LLM, Vision, Face, and Speech model weights / binaries (>100 MB)
+electron/offline/llm/*.gguf
+electron/offline/llm/*.exe
+electron/offline/llm/*.dll
+electron/offline/llm/cuda/
+electron/offline/models/
+
+# Compiled native helpers & Tauri build artifacts
+bin/*.exe
+bin/*.dll
+src-tauri/myraa.exe
+src-tauri/WebView2Loader.dll
+src-tauri/target/
+
+# User runtime data, logs, secrets, and local backups
+.env
+.env.*
+!.env.example
+*.secret*
+secrets.v2.json
+.myraa-data/
+logs/
+*.log
+conversation-context.v1.json
+backup/
+_myraa_improvements/
+.graphify-map/
+.graphify-runtime/
+GRAPHIFY.md

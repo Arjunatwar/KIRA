@@ -1,0 +1,456 @@
+/* Protocol 1 visual refresh: focused desktop cockpit, stronger identity, clearer controls. */
+:root {
+  color-scheme: dark;
+  --p1-ink: #080b13;
+  --p1-panel: rgba(11, 16, 29, .72);
+  --p1-panel-strong: rgba(8, 12, 23, .92);
+  --p1-line: rgba(164, 190, 220, .16);
+  --p1-cyan: #65e3f1;
+  --p1-violet: #b4a0ff;
+  --p1-muted: #9daac0;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  min-width: 320px;
+  min-height: 100%;
+  margin: 0;
+  background: var(--p1-ink);
+}
+
+body {
+  color: #f4f7ff;
+  font-family: Inter, "Segoe UI", sans-serif;
+  text-rendering: optimizeLegibility;
+}
+
+button,
+input,
+textarea,
+select {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--p1-cyan);
+  outline-offset: 3px;
+}
+
+#myraa-holographic-desktop {
+  --tw-text-opacity: 1;
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  padding: clamp(16px, 3.2vw, 46px) clamp(14px, 4vw, 56px) clamp(14px, 2.5vw, 32px) !important;
+  background-color: #070a12 !important;
+}
+
+#myraa-holographic-desktop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(47, 95, 131, .12), transparent 43%),
+    radial-gradient(ellipse at 14% 18%, rgba(118, 72, 182, .12), transparent 35%),
+    radial-gradient(ellipse at 88% 82%, rgba(15, 117, 143, .1), transparent 38%);
+}
+
+#myraa-holographic-desktop::after {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  z-index: 60;
+  pointer-events: none;
+  border: 1px solid rgba(172, 196, 230, .08);
+  border-radius: 25px;
+  box-shadow: inset 0 0 54px rgba(79, 125, 190, .045);
+}
+
+/* ---- Header: one row at every window size, nothing ever wraps ---- */
+#myraa-holographic-desktop > header {
+  z-index: 30;
+  width: min(100%, 1600px);
+  max-width: 1600px;
+  min-height: 62px;
+  flex-flow: row nowrap !important;
+  gap: 10px;
+  padding: 8px clamp(10px, 1.6vw, 20px);
+  border: 1px solid var(--p1-line);
+  border-radius: 22px;
+  background: linear-gradient(110deg, rgba(15, 21, 37, .91), rgba(14, 19, 33, .72));
+  box-shadow: 0 18px 55px rgba(0, 0, 0, .28), inset 0 1px rgba(255, 255, 255, .045);
+  backdrop-filter: blur(22px) saturate(135%);
+}
+
+#myraa-holographic-desktop > header > div:first-child {
+  position: relative;
+  flex: 0 0 auto;
+  gap: 12px;
+}
+
+#myraa-holographic-desktop > header > div:first-child::before {
+  content: "P1";
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(124, 233, 255, .55);
+  border-radius: 12px;
+  color: #e8fdff;
+  background: linear-gradient(145deg, rgba(64, 206, 230, .28), rgba(126, 100, 228, .24));
+  box-shadow: 0 0 24px rgba(74, 211, 231, .16), inset 0 1px rgba(255, 255, 255, .2);
+  font: 700 12px/1 "Space Grotesk", sans-serif;
+  letter-spacing: .08em;
+}
+
+#myraa-holographic-desktop > header > div:first-child > span {
+  color: #f2f7ff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .28em;
+  white-space: nowrap;
+}
+
+#myraa-holographic-desktop > header > div:first-child > div {
+  width: 8px;
+  height: 8px;
+  background: var(--p1-cyan);
+  box-shadow: 0 0 12px rgba(101, 227, 241, .75);
+}
+
+#myraa-holographic-desktop > header > div:first-child::after {
+  content: "VOICE  /  VISION  /  DESKTOP";
+  margin-left: 5px;
+  color: rgba(190, 203, 225, .47);
+  font: 500 9px/1 "JetBrains Mono", monospace;
+  letter-spacing: .12em;
+  white-space: nowrap;
+}
+
+/* Nav pill: never wrap, never grow past its share of the row; overflow
+   scrolls horizontally (scrollbar hidden) instead of dropping a button. */
+#myraa-holographic-desktop > header > div:last-child {
+  min-width: 0;
+  max-width: 100%;
+  flex: 1 1 auto;
+  flex-flow: row nowrap !important;
+  justify-content: flex-end;
+  gap: 3px;
+  padding: 4px;
+  border: 1px solid rgba(160, 184, 215, .09);
+  border-radius: 15px;
+  background: rgba(4, 8, 17, .4);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+
+#myraa-holographic-desktop > header > div:last-child::-webkit-scrollbar {
+  display: none;
+}
+
+#myraa-holographic-desktop > header button {
+  flex: 0 0 auto;
+  min-height: 34px;
+  gap: 6px;
+  padding: 0 11px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: rgba(220, 231, 247, .72);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .12em;
+  white-space: nowrap;
+  opacity: .9;
+  transition: color .18s ease, border-color .18s ease, background .18s ease, transform .18s ease;
+}
+
+#myraa-holographic-desktop > header button span {
+  white-space: nowrap;
+}
+
+#myraa-holographic-desktop > header button:hover,
+#myraa-holographic-desktop > header button:focus-visible {
+  border-color: rgba(103, 221, 242, .19);
+  color: #f4fbff;
+  background: rgba(92, 200, 225, .09);
+  opacity: 1;
+}
+
+#myraa-holographic-desktop > header button:active {
+  transform: translateY(1px);
+}
+
+/* Narrow windows: tighten first, then drop the quiet labels (icons stay),
+   so the row never wraps and nothing is cut off. */
+@media (max-width: 1240px) {
+  #myraa-holographic-desktop > header button {
+    padding: 0 8px;
+    letter-spacing: .08em;
+    gap: 4px;
+  }
+}
+
+@media (max-width: 1080px) {
+  #myraa-holographic-desktop > header > div:first-child::after {
+    display: none;
+  }
+
+  #myraa-holographic-desktop > header > div:first-child > span {
+    display: none;
+  }
+}
+
+@media (max-width: 980px) {
+  #myraa-holographic-desktop > header > div:last-child > button:nth-child(1) span,
+  #myraa-holographic-desktop > header > div:last-child > button:nth-child(2) span,
+  #myraa-holographic-desktop > header > div:last-child > button:nth-child(3) span {
+    display: none;
+  }
+}
+
+@media (max-width: 860px) {
+  #myraa-holographic-desktop > header > div:last-child > button:nth-child(-n+6) span {
+    display: none;
+  }
+}
+
+#myraa-holographic-desktop > main {
+  width: min(100%, 1100px);
+  max-width: 1100px;
+  padding-top: clamp(18px, 4vh, 42px);
+  padding-bottom: 14px;
+}
+
+#myraa-holographic-desktop > main::before {
+  content: "YOUR DESKTOP, IN SYNC";
+  position: absolute;
+  top: 10%;
+  left: 50%;
+  z-index: 1;
+  transform: translateX(-50%);
+  color: rgba(204, 223, 245, .42);
+  font: 500 9px/1.4 "JetBrains Mono", monospace;
+  letter-spacing: .34em;
+  white-space: nowrap;
+  text-shadow: 0 2px 14px #050810;
+  pointer-events: none;
+}
+
+/* ---- Subtitles: the card only exists when there are words in it ---- */
+#cinematic-subtitles {
+  width: min(100%, 790px);
+  min-height: 0;
+  margin-bottom: clamp(12px, 2.5vh, 26px);
+  padding: 10px 24px;
+  border: 1px solid rgba(174, 198, 229, .13);
+  border-radius: 22px;
+  background: linear-gradient(110deg, rgba(11, 17, 31, .58), rgba(13, 15, 29, .42));
+  box-shadow: 0 18px 55px rgba(0, 0, 0, .18), inset 0 1px rgba(255, 255, 255, .035);
+  backdrop-filter: blur(14px);
+}
+
+/* Idle status turns render an empty status span inside the animated wrapper.
+   Collapse the reserved card whenever neither a model line (h2) nor a user
+   line (p) is on screen, regardless of what the empty span contains. */
+#cinematic-subtitles:not(:has(h2)):not(:has(p)) {
+  min-height: 0 !important;
+  margin-bottom: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+#cinematic-subtitles:not(:has(h2)):not(:has(p)) > div {
+  display: none !important;
+}
+
+#cinematic-subtitles h2 {
+  max-width: 720px;
+  color: #f5f7ff;
+  font-size: clamp(17px, 1.7vw, 23px);
+  font-weight: 500;
+  line-height: 1.55;
+  letter-spacing: .005em;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, .75);
+}
+
+#cinematic-subtitles > div > span {
+  color: rgba(219, 231, 248, .63);
+  font-size: 10px;
+  letter-spacing: .18em;
+}
+
+/* ---- Composer: light one-line input instead of a heavy card ---- */
+#myraa-holographic-desktop > footer {
+  z-index: 30;
+  width: min(100%, 780px);
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+#myraa-holographic-desktop > footer form {
+  min-height: 46px;
+  gap: 8px;
+  padding: 3px 4px 3px 15px;
+  border: 1px solid rgba(168, 194, 224, .14);
+  border-radius: 17px;
+  background: rgba(2, 6, 14, .5);
+  box-shadow: inset 0 1px rgba(255, 255, 255, .04);
+}
+
+#myraa-holographic-desktop > footer form:focus-within {
+  border-color: rgba(101, 227, 241, .42);
+  box-shadow: 0 0 0 3px rgba(101, 227, 241, .07), inset 0 1px rgba(255, 255, 255, .05);
+}
+
+#myraa-holographic-desktop > footer form input {
+  min-height: 34px;
+  color: #f5f8ff;
+  font-size: 13.5px;
+  letter-spacing: .005em;
+}
+
+#myraa-holographic-desktop > footer form input::placeholder {
+  color: rgba(189, 202, 222, .42);
+}
+
+#myraa-holographic-desktop > footer form button {
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgba(97, 220, 238, .26);
+  border-radius: 12px;
+  color: #baf8ff;
+  background: linear-gradient(145deg, rgba(49, 186, 212, .22), rgba(93, 95, 194, .18));
+  box-shadow: inset 0 1px rgba(255, 255, 255, .1), 0 3px 14px rgba(38, 165, 199, .12);
+}
+
+#myraa-holographic-desktop > footer form button:hover:not(:disabled) {
+  background: linear-gradient(145deg, rgba(49, 186, 212, .38), rgba(93, 95, 194, .28));
+  transform: translateY(-1px);
+}
+
+#myraa-holographic-desktop > footer > div:nth-child(2) {
+  height: 15px;
+  opacity: .85;
+}
+
+#myraa-holographic-desktop > footer > div:nth-child(3) button {
+  width: 62px;
+  height: 62px;
+  border-width: 1px;
+  border-color: rgba(139, 232, 248, .55);
+  box-shadow: 0 0 0 7px rgba(94, 208, 228, .055), 0 0 42px rgba(60, 199, 226, .22), inset 0 1px rgba(255, 255, 255, .2);
+}
+
+#myraa-holographic-desktop > footer > div:nth-child(3) button:hover {
+  filter: brightness(1.13);
+}
+
+#myraa-holographic-desktop > footer > div:nth-child(3) button:focus-visible {
+  outline-offset: 8px;
+}
+
+#myraa-holographic-desktop > footer > div:nth-child(3) button[title="Awake Protocol 1"] {
+  background: linear-gradient(145deg, rgba(34, 179, 208, .26), rgba(66, 94, 170, .22));
+}
+
+#myraa-holographic-desktop > div[class*="bottom-6"][class*="right-6"][class*="w-72"] {
+  width: min(390px, calc(100vw - 32px));
+  padding: 19px;
+  border: 1px solid rgba(147, 178, 215, .2);
+  border-radius: 22px;
+  background: linear-gradient(145deg, rgba(10, 15, 28, .95), rgba(7, 11, 22, .91));
+  box-shadow: 0 24px 75px rgba(0, 0, 0, .46), inset 0 1px rgba(255, 255, 255, .06);
+  backdrop-filter: blur(24px) saturate(145%);
+}
+
+#myraa-holographic-desktop div[class*="rounded-2xl"][class*="backdrop-blur-2xl"] {
+  border-color: rgba(151, 182, 220, .16);
+  background-color: rgba(8, 13, 25, .89);
+  box-shadow: 0 20px 65px rgba(0, 0, 0, .35), inset 0 1px rgba(255, 255, 255, .04);
+}
+
+#myraa-holographic-desktop input,
+#myraa-holographic-desktop textarea,
+#myraa-holographic-desktop select {
+  accent-color: #64d9eb;
+}
+
+#myraa-holographic-desktop ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+#myraa-holographic-desktop ::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: rgba(150, 177, 211, .33);
+  background-clip: padding-box;
+}
+
+#myraa-holographic-desktop ::-webkit-scrollbar-thumb:hover {
+  background: rgba(101, 227, 241, .45);
+  background-clip: padding-box;
+}
+
+@media (max-width: 860px) {
+  #myraa-holographic-desktop > main {
+    padding-top: 16px;
+  }
+
+  #myraa-holographic-desktop > main::before {
+    top: 7%;
+    font-size: 8px;
+    letter-spacing: .2em;
+  }
+
+  #cinematic-subtitles {
+    min-height: 62px;
+    padding: 12px 16px;
+  }
+}
+
+@media (max-width: 520px) {
+  #myraa-holographic-desktop > footer form {
+    padding-left: 12px;
+  }
+
+  #myraa-holographic-desktop > footer form input {
+    font-size: 13px;
+  }
+
+  #myraa-holographic-desktop > footer > div:nth-child(3) button {
+    width: 56px;
+    height: 56px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+/* In-app local model library; keeps model management inside Protocol 1. */
+.p1-model-manager-trigger{display:flex;align-items:center;gap:9px;width:100%;margin:7px 0 2px;padding:10px 12px;border:1px solid rgba(108,225,245,.2);border-radius:12px;background:linear-gradient(110deg,rgba(41,187,215,.1),rgba(141,91,222,.09));color:#dff9ff;font-family:inherit;font-size:11px;font-weight:600;line-height:1.2;letter-spacing:.03em;text-align:left;cursor:pointer;transition:border-color .18s,background .18s,transform .18s}.p1-model-manager-trigger:hover{border-color:rgba(108,225,245,.5);background:rgba(41,187,215,.15);transform:translateY(-1px)}.p1-model-manager-trigger>span:first-child{font-size:15px;color:#6de4f2}.p1-model-chevron{margin-left:auto;color:#8fa7bb}
+.p1-model-overlay{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:20px;background:rgba(3,5,15,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);font-family:Inter,ui-sans-serif,system-ui,sans-serif;color:#f2f6ff}.p1-model-dialog{width:min(690px,calc(100vw - 32px));max-height:min(82vh,780px);overflow:auto;padding:24px;border:1px solid rgba(133,169,212,.22);border-radius:22px;background:radial-gradient(ellipse at 85% 0,rgba(31,92,130,.21),transparent 50%),linear-gradient(150deg,rgba(15,21,39,.98),rgba(6,9,19,.99));box-shadow:0 30px 100px rgba(0,0,0,.6),inset 0 1px rgba(255,255,255,.04)}.p1-model-head{display:flex;justify-content:space-between;gap:18px;align-items:flex-start}.p1-model-kicker{font:700 9px/1.2 ui-monospace,monospace;letter-spacing:.22em;color:#67dceb}.p1-model-head h2{margin:9px 0 5px;font-size:23px;font-weight:650;letter-spacing:-.035em}.p1-model-head p{max-width:500px;margin:0;color:#98a7bd;font-size:12px;line-height:1.55}.p1-model-close{width:34px;height:34px;border:1px solid rgba(255,255,255,.1);border-radius:10px;background:rgba(255,255,255,.035);color:#c9d5e5;font-size:23px;line-height:1;cursor:pointer}.p1-model-notice{display:flex;align-items:center;gap:9px;margin:20px 0 13px;padding:10px 12px;border:1px solid rgba(99,222,231,.13);border-radius:12px;background:rgba(47,178,192,.06);color:#a7c4d5;font-size:10px;line-height:1.4}.p1-model-pulse{width:7px;height:7px;flex:0 0 7px;border-radius:100%;background:#68e2e8;box-shadow:0 0 12px #58dce7}.p1-model-list{display:grid;gap:9px}.p1-model-card{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:13px;padding:14px;border:1px solid rgba(158,180,219,.12);border-radius:15px;background:rgba(255,255,255,.027);transition:background .18s,border-color .18s}.p1-model-card.is-selected{border-color:rgba(93,224,238,.32);background:linear-gradient(100deg,rgba(53,190,211,.08),rgba(255,255,255,.02))}.p1-model-icon{display:grid;place-items:center;width:36px;height:36px;border:1px solid rgba(118,190,227,.2);border-radius:11px;background:linear-gradient(145deg,rgba(76,194,219,.16),rgba(129,93,207,.15));color:#8ce7f1;font-size:12px;font-weight:750}.p1-model-copy{min-width:0}.p1-model-name{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;font-weight:650;color:#edf4ff}.p1-model-recommended{padding:3px 5px;border-radius:5px;background:rgba(96,222,228,.12);color:#75e6ee;font:700 8px/1 ui-monospace,monospace;letter-spacing:.08em}.p1-model-description{margin-top:4px;color:#9aaac0;font-size:10px;line-height:1.45}.p1-model-meta{margin-top:5px;color:#7d91aa;font:9px/1.3 ui-monospace,monospace}.p1-model-actions{display:flex;justify-content:flex-end}.p1-model-action,.p1-model-refresh{min-width:102px;padding:9px 11px;border:1px solid rgba(114,207,231,.24);border-radius:9px;background:rgba(74,184,211,.09);color:#bff4fa;font-family:inherit;font-size:10px;font-weight:600;line-height:1.2;white-space:nowrap;cursor:pointer;transition:background .15s,border-color .15s}.p1-model-action:hover,.p1-model-refresh:hover{border-color:rgba(114,207,231,.55);background:rgba(74,184,211,.17)}.p1-model-action:disabled{border-color:rgba(255,255,255,.08);background:rgba(255,255,255,.035);color:#7c8ca2;cursor:default}.p1-model-action.is-cancel{border-color:rgba(244,119,136,.24);background:rgba(190,62,92,.08);color:#f5a8b4}.p1-model-progress{height:4px;overflow:hidden;margin-top:10px;border-radius:10px;background:rgba(225,237,255,.1)}.p1-model-progress span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#52d4e6,#a88df6);box-shadow:0 0 12px rgba(79,211,229,.5);transition:width .4s}.p1-model-progress-label{margin-top:5px;color:#9db4cc;font:9px/1.3 ui-monospace,monospace}.p1-model-failure{margin-top:6px;color:#eea2b0;font-size:10px;line-height:1.4}.p1-model-error{margin-top:12px;padding:10px 12px;border:1px solid rgba(240,119,142,.25);border-radius:10px;background:rgba(160,38,68,.1);color:#f3b0bc;font-size:11px;line-height:1.45}.p1-model-error[hidden]{display:none}.p1-model-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:15px;padding-top:13px;border-top:1px solid rgba(255,255,255,.07);color:#74869e;font-size:9px;line-height:1.4}.p1-model-refresh{min-width:74px;padding:7px 10px;background:rgba(255,255,255,.035);color:#a7b7cb}
+@media(max-width:560px){.p1-model-overlay{padding:8px}.p1-model-dialog{width:100%;max-height:92vh;padding:16px;border-radius:17px}.p1-model-card{grid-template-columns:31px minmax(0,1fr);gap:10px;padding:11px}.p1-model-icon{width:30px;height:30px}.p1-model-actions{grid-column:2;justify-content:flex-start}.p1-model-action{min-width:112px}.p1-model-head h2{font-size:20px}}
